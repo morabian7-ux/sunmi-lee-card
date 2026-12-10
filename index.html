@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no, email=no, address=no">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#1d5fb5">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="이선미">
+<title>이선미 | Collective Joy Consulting</title>
+<meta name="description" content="이선미 (Sunmi Lee) · 협력연구원 · Collective Joy Consulting">
+
+<!-- 링크 미리보기(카카오톡·문자) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Collective Joy Consulting">
+<meta property="og:title" content="이선미 · 협력연구원">
+<meta property="og:description" content="Collective Joy Consulting">
+<meta property="og:url" content="https://morabian7-ux.github.io/sunmi-lee-card/">
+<meta property="og:image" content="https://morabian7-ux.github.io/sunmi-lee-card/icon-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+
+<style>
+  /* ---- design tokens (조율 원칙: 색·간격·모서리는 변수로만 관리) ---- */
+  :root {
+    --brand: #1d5fb5;        /* logo blue: name, buttons, links */
+    --brand-soft: #2a6fc0;   /* secondary blue: title, organisation */
+    --mint: #5cb88a;         /* logo green: accent bar only */
+    --sky: #2c9bd0;          /* logo light blue: accent bar only */
+    --ink: #222222;          /* main text (contrast > 15:1) */
+    --muted: #5f6368;        /* labels (contrast 6:1, WCAG AA) */
+    --line: #e4e0da;         /* soft warm border */
+    --page: #fffaf6;         /* ivory page background */
+    --card: #ffffff;
+    --radius: 10px;
+    --gap: 24px;
+    --shadow: 0 1px 2px rgba(40, 30, 20, 0.04), 0 8px 24px rgba(40, 30, 20, 0.06);
+    color-scheme: light;     /* keep the card light even in phone dark mode */
+  }
+
+  * { box-sizing: border-box; }
+
+  html {
+    background: var(--page);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    overflow-x: hidden;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: var(--page);
+    color: var(--ink);
+    font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+      "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+    font-size: 16px;          /* 본문 16px 이상 */
+    line-height: 1.6;         /* 한글 줄간격 1.6 이상 */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    word-break: keep-all;     /* 한글 어절 단위 줄바꿈 */
+    overflow-wrap: anywhere;
+    -webkit-tap-highlight-color: transparent;
+    /* clear the notch, home indicator and rounded corners */
+    padding:
+      max(20px, env(safe-area-inset-top))
+      max(16px, env(safe-area-inset-right))
+      max(24px, env(safe-area-inset-bottom))
+      max(16px, env(safe-area-inset-left));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  [hidden] { display: none !important; }
+
+  .wrap {
+    width: 100%;
+    max-width: 440px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* in-app browser notice (KakaoTalk, Instagram, etc.) */
+  .banner {
+    display: none;
+    padding: 14px 16px;
+    border: 1px solid #e3c96b;
+    border-radius: var(--radius);
+    background: #fff7dc;
+    color: #4d3c00;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  .banner.show { display: block; }
+  .banner strong { font-weight: 700; }
+
+  /* language switch */
+  .topbar { display: flex; justify-content: flex-end; }
+  .lang-switch {
+    display: inline-flex;
+    border: 1px solid var(--brand);
+    border-radius: 999px;
+    overflow: hidden;
+    background: #fff;
+  }
+  .lang-switch button {
+    min-height: 44px;
+    min-width: 64px;
+    padding: 0 18px;
+    border: 0;
+    background: transparent;
+    color: var(--brand);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .lang-switch button[aria-pressed="true"] {
+    background: var(--brand);
+    color: #fff;
+  }
+  .lang-switch button:focus-visible {
+    outline: 3px solid var(--sky);
+    outline-offset: -3px;
+  }
+
+  /* business card */
+  .card {
+    position: relative;
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 32px 24px 24px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    animation: rise 0.5s ease-out both;
+  }
+  /* logo colours as a balanced bar across the top */
+  .card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 6px;
+    background: linear-gradient(90deg, var(--mint) 0%, var(--sky) 55%, var(--brand) 100%);
+  }
+
+  .name {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--brand);
+    letter-spacing: -0.3px;
+  }
+  .name .en-sub {
+    display: block;
+    margin-top: 2px;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--brand-soft);
+  }
+  .title {
+    margin: 10px 0 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--brand-soft);
+  }
+  .dept {
+    margin: 2px 0 0;
+    font-size: 15px;
+    color: var(--muted);
+  }
+  .dept:empty { display: none; }
+
+  .rule {
+    margin: 24px 0 8px;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  /* contact list: one item per row, 44px+ tap height */
+  .info {
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .info .row {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    align-items: center;
+    column-gap: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .info .row:last-child { border-bottom: 0; }
+  .info dt {
+    font-size: 15px;
+    color: var(--muted);
+    padding: 12px 0;
+  }
+  .info dd {
+    margin: 0;
+    min-width: 0;
+  }
+  .info dd a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 10px 0;
+    color: var(--ink);
+    font-size: 16px;
+    text-decoration: none;
+    word-break: normal;       /* Korean stays together; only long URLs wrap */
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+    touch-action: manipulation;
+  }
+  .info dd a:hover,
+  .info dd a:active { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
+  .info dd a:focus-visible,
+  .save-btn:focus-visible,
+  .lang-switch button:focus-visible {
+    outline: 3px solid var(--sky);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  .footer {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .footer img {
+    width: 88px;
+    height: auto;
+    flex-shrink: 0;
+  }
+  .org-1 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--brand);
+    line-height: 1.4;
+  }
+  .org-2 {
+    margin: 2px 0 0;
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* one primary action per screen */
+  .save-btn {
+    width: 100%;
+    min-height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--brand);
+    color: #fff;
+    font: inherit;
+    font-size: 17px;
+    font-weight: 600;
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background-color 0.2s ease;
+  }
+  .save-btn:hover { background: #184f9a; }
+  .save-btn:active { background: #15458a; }
+
+  .hint {
+    margin: 0;
+    font-size: 15px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  /* small phones (360px and below) */
+  @media (max-width: 360px) {
+    body { font-size: 15px; }
+    .card { padding: 26px 18px 20px; }
+    .name { font-size: 25px; }
+    .info .row { grid-template-columns: 66px 1fr; column-gap: 8px; }
+    .footer img { width: 72px; }
+  }
+
+  /* landscape phones: keep everything reachable */
+  @media (orientation: landscape) and (max-height: 500px) {
+    body { justify-content: flex-start; }
+    .card { padding: 22px 22px 18px; }
+    .rule { margin: 16px 0 4px; }
+    .footer { margin-top: 16px; padding-top: 14px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="banner" id="inAppBanner" role="status">
+    <strong>앱 안의 브라우저에서는 연락처 저장이 안 될 수 있어요.</strong><br>
+    오른쪽 위 메뉴 → <strong>다른 브라우저로 열기</strong>를 눌러 주세요.<br>
+    <span lang="en">If you opened this in an app's browser, tap the menu (top right) → Open in browser.</span>
+  </div>
+
+  <div class="topbar">
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="false">English</button>
+      <button type="button" data-lang="ko" aria-pressed="true">한국어</button>
+    </div>
+  </div>
+
+  <main class="card" id="card">
+    <h1 class="name" id="name"></h1>
+    <p class="title" id="title"></p>
+    <p class="dept" id="dept"></p>
+
+    <hr class="rule">
+
+    <dl class="info">
+      <div class="row" data-row="email">
+        <dt id="lbl-email">이메일</dt>
+        <dd><a id="email" href="#"></a></dd>
+      </div>
+      <div class="row" data-row="mobile">
+        <dt id="lbl-mobile">휴대폰</dt>
+        <dd><a id="mobile" href="#"></a></dd>
+      </div>
+      <div class="row" data-row="address">
+        <dt id="lbl-address">주소</dt>
+        <dd><a id="address" href="#" target="_blank" rel="noopener"></a></dd>
+      </div>
+      <div class="row" data-row="instagram">
+        <dt>Instagram</dt>
+        <dd><a id="instagram" href="#" target="_blank" rel="noopener"></a></dd>
+      </div>
+      <div class="row" data-row="linkedin">
+        <dt>LinkedIn</dt>
+        <dd><a id="linkedin" href="#" target="_blank" rel="noopener"></a></dd>
+      </div>
+    </dl>
+
+    <div class="footer">
+      <img src="cj-mark.png" alt="Collective Joy Consulting" width="88" height="31">
+      <div>
+        <p class="org-1" id="org1"></p>
+        <p class="org-2" id="org2"></p>
+      </div>
+    </div>
+  </main>
+
+  <a class="save-btn" id="saveBtn" href="contact-ko.vcf" download="contact-ko.vcf">연락처 저장</a>
+  <p class="hint" id="hint"></p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---- shared contact details (public business card) ---- */
+  var EMAIL = "aiight1113@gmail.com";
+  var TEL = "+821022206271";
+  var TEL_VIEW = "010-2220-6271";
+  var INSTAGRAM = "";
+  var INSTAGRAM_VIEW = "";
+  var LINKEDIN = "";
+
+  var DATA = {
+    ko: {
+      name: "이선미",
+      nameEn: "Sunmi Lee",
+      title: "협력연구원",
+      dept: "",
+      labels: { email: "이메일", mobile: "휴대폰", address: "주소" },
+      linkedinText: "프로필 보기",
+      address: "",
+      org1: "Collective Joy Consulting",
+      org2: "",
+      save: "연락처 저장",
+      hint: "버튼을 누르면 연락처(.vcf)가 저장됩니다."
+    },
+    en: {
+      name: "Sunmi Lee",
+      nameEn: "",
+      title: "Collaborating Researcher",
+      dept: "",
+      labels: { email: "E-mail", mobile: "Mobile", address: "Address" },
+      linkedinText: "View profile",
+      address: "",
+      org1: "Collective Joy Consulting",
+      org2: "",
+      save: "Save Contact",
+      hint: "Tap the button to save this contact (.vcf)."
+    }
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  function setLink(id, href, text) {
+    var el = $(id);
+    el.href = href;
+    el.textContent = text;
+    if (/^https?:/.test(href)) { el.target = "_blank"; el.rel = "noopener"; }
+    else { el.removeAttribute("target"); el.removeAttribute("rel"); }
+  }
+
+  function render(lang) {
+    var d = DATA[lang];
+    document.documentElement.lang = lang;
+
+    var name = $("name");
+    name.textContent = d.name;
+    if (d.nameEn) {
+      var sub = document.createElement("span");
+      sub.className = "en-sub";
+      sub.textContent = d.nameEn;
+      name.appendChild(sub);
+    }
+    $("title").textContent = d.title;
+    $("dept").textContent = d.dept;
+
+    $("lbl-email").textContent = d.labels.email;
+    $("lbl-mobile").textContent = d.labels.mobile;
+    $("lbl-address").textContent = d.labels.address;
+
+    setLink("email", "mailto:" + EMAIL, EMAIL);
+    setLink("mobile", "tel:" + TEL, TEL_VIEW);
+    if (d.address) setLink("address", "https://map.naver.com/p/search/" + encodeURIComponent(d.address), d.address);
+    if (INSTAGRAM) setLink("instagram", INSTAGRAM, INSTAGRAM_VIEW);
+    if (LINKEDIN) setLink("linkedin", LINKEDIN, d.linkedinText);
+
+    var has = { email: !!EMAIL, mobile: !!TEL, address: !!d.address, instagram: !!INSTAGRAM, linkedin: !!LINKEDIN };
+    document.querySelectorAll("[data-row]").forEach(function (el) {
+      el.hidden = !has[el.getAttribute("data-row")];
+    });
+
+    $("org1").textContent = d.org1;
+    $("org2").textContent = d.org2;
+
+    $("saveBtn").textContent = d.save;
+    $("saveBtn").href = "contact-" + lang + ".vcf";
+    $("saveBtn").download = "contact-" + lang + ".vcf";
+    $("hint").textContent = d.hint;
+
+    document.querySelectorAll(".lang-switch button").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-lang") === lang));
+    });
+
+    document.title = d.name + " · " + d.title;
+  }
+
+  function currentLang() {
+    try {
+      var saved = localStorage.getItem("card-lang");
+      if (saved === "en" || saved === "ko") return saved;
+    } catch (e) { /* storage blocked: fall through */ }
+    return "ko";
+  }
+
+  function setLang(lang) {
+    try { localStorage.setItem("card-lang", lang); } catch (e) { /* ignore */ }
+    render(lang);
+  }
+
+  /* ---- in-app browser handling (KakaoTalk, Instagram, Facebook, LINE, Naver, ...) ---- */
+  var ua = navigator.userAgent || "";
+  var isKakao = /KAKAOTALK/i.test(ua);
+  var isAndroid = /Android/i.test(ua);
+  var isIOS = /iPhone|iPad|iPod/i.test(ua);
+  var isInApp =
+    isKakao ||
+    /Instagram|FBAN|FBAV|Line\/|NAVER\(inapp|DaumApps|; wv\)/i.test(ua) ||
+    (isIOS && !/Safari/i.test(ua)); // iOS webview has no "Safari" token
+
+  function showBanner() {
+    $("inAppBanner").classList.add("show");
+  }
+
+  function openInExternalBrowser() {
+    var href = location.href;
+    if (isKakao && isAndroid) {
+      // Android: hand the page to Chrome through an intent URL
+      var rest = href.replace(/^https?:\/\//, "");
+      var scheme = location.protocol.replace(":", "");
+      location.href = "intent://" + rest +
+        "#Intent;scheme=" + scheme + ";package=com.android.chrome;end";
+    } else if (isKakao && isIOS) {
+      // iOS KakaoTalk: ask the app to open this page in Safari
+      location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(href);
+    }
+  }
+
+  if (isKakao) {
+    openInExternalBrowser();
+    // if the redirect did not leave the app, explain how to continue
+    setTimeout(showBanner, 1500);
+  } else if (isInApp) {
+    showBanner();
+  }
+
+  /* ---- start ---- */
+  render(currentLang());
+
+  document.querySelectorAll(".lang-switch button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      setLang(b.getAttribute("data-lang"));
+    });
+  });
+})();
+</script>
+</body>
+</html>
